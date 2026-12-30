@@ -35,7 +35,7 @@ def test_the_demo_goes_through_the_real_collector(short, tmp_path):
 
 def test_the_demo_ends(short, monkeypatch, tmp_path):
     replay = demo.Demo(Store(tmp_path))
-    replay.length = 300
+    replay.length = 299
 
     async def stop(seconds):
         raise asyncio.CancelledError
