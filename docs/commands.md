@@ -13,14 +13,32 @@ pumpwatch --data monday report
 | --- | --- |
 | `pumpwatch run` | records and serves the dashboard |
 | `pumpwatch collect` | records without the dashboard, for a server |
+| `pumpwatch start` | the same as `run`, in the background: you can close the terminal |
+| `pumpwatch status` | tells if it runs in the background, since when, and what it follows |
+| `pumpwatch stop` | ends it, and saves everything |
 | `pumpwatch dashboard` | shows the dashboard for data already recorded |
 | `pumpwatch demo` | shows the dashboard with a recording that comes with pumpwatch |
 
-- `--port 9000` changes the port of the dashboard (`run`, `dashboard` and `demo`).
-- `--watch WALLET` also logs every trade of a wallet (`run` and `collect`). Repeat it
+- `--port 9000` changes the port of the dashboard (`run`, `start`, `dashboard` and `demo`).
+- `--watch WALLET` also logs every trade of a wallet (`run`, `start` and `collect`). Repeat it
   to watch several wallets. The Follow buttons of the dashboard do the same.
 
 The dashboard can only be opened from your own computer.
+
+### In the background
+
+`pumpwatch start` is made for collections of several days. It opens no window, and starts
+the collection again by itself when it stops after a problem: 5 seconds later, then up to a
+minute later if the problem stays. It does not start with the computer.
+
+```
+pumpwatch start
+pumpwatch status
+pumpwatch stop
+```
+
+Each `--data` folder has its own: use the same one for the three commands. What happened is
+written in `background.log`, next to the data.
 
 The analyses below use every token recorded for at least 15 minutes. Those still
 followed after that count with their current price.

@@ -54,7 +54,7 @@ def test_wrong_wallet(tmp_path, capsys):
         main(["--data", str(tmp_path), "collect", "--watch", "hello"])
 
 
-@pytest.mark.parametrize(("page", "count"), [("README.md", 9), ("docs/commands.md", 8)])
+@pytest.mark.parametrize(("page", "count"), [("README.md", 11), ("docs/commands.md", 15)])
 def test_documented_commands_exist(page, count):
     text = (Path(__file__).parent.parent / page).read_text(encoding="utf-8")
     blocks = "\n".join(re.findall(r"```\n(.+?)```", text, re.DOTALL))

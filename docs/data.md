@@ -16,6 +16,7 @@ line and only grow, so any tool can read them, even during the recording.
 | `tracked.json` | tokens being followed, to resume after a restart |
 | `live.json`, `status.json` | what the dashboard needs to know right now |
 | `collector.log` | what the collector printed |
+| `background.json`, `background.lock`, `background.log` | written by `pumpwatch start`: since when it runs, that it runs, and what went wrong |
 
 Prices are market caps in SOL. A field that ends with `_mult` is a multiple of the
 first price. Fields that end with `_s` are seconds since the launch, and `ts` or

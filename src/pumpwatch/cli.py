@@ -6,7 +6,7 @@ import logging
 import sys
 import tempfile
 
-from pumpwatch import __version__, config, solana
+from pumpwatch import __version__, background, config, solana
 from pumpwatch.analysis import creators, peek, pings, report, strategies, wallet, wallets
 from pumpwatch.analysis.data import NoData
 from pumpwatch.collector import Collector
@@ -37,8 +37,10 @@ def build_parser():
     for name, text in (
         ("run", "collect and open the dashboard, the usual way to start"),
         ("collect", "collect without the dashboard"),
+        ("start", "the same as run, in the background, and start again after a problem"),
+        ("keep", None),  # what `start` leaves running
     ):
-        command = commands.add_parser(name, help=text)
+        command = commands.add_parser(name, **({"help": text} if text else {}))
         command.add_argument(
             "--watch",
             action="append",
@@ -47,9 +49,14 @@ def build_parser():
             type=address,
             help="also log every trade of this wallet, can be repeated",
         )
-    command = commands.add_parser("dashboard", help="only show data already collected")
+    commands.choices["run"].add_argument(
+        "--until-closed", action="store_true", help=argparse.SUPPRESS
+    )
+    commands.add_parser("status", help="how the collection in the background goes")
+    commands.add_parser("stop", help="end the collection in the background")
+    commands.add_parser("dashboard", help="only show data already collected")
     commands.add_parser("demo", help="try the dashboard with a real recording, nothing is kept")
-    for name in ("run", "dashboard", "demo"):
+    for name in ("run", "start", "keep", "dashboard", "demo"):
         commands.choices[name].add_argument("--port", type=int, default=config.DASHBOARD_PORT)
 
     for name, (module, text) in ANALYSES.items():
@@ -81,12 +88,16 @@ def main(argv=None):
     try:
         if args.command == "demo":
             return run_demo(args.port)
+        if args.command in ("start", "stop", "status", "keep"):
+            return in_background(store.folder, args)
         store.folder.mkdir(parents=True, exist_ok=True)
         if args.command == "dashboard":
             server.serve(store, args.port)
         else:
             set_up_logs(store)
             if args.command == "run":
+                if args.until_closed:
+                    background.end_when_closed()
                 server.start(store, args.port)
             asyncio.run(Collector(store, args.watch).run())
     except KeyboardInterrupt:
@@ -94,6 +105,18 @@ def main(argv=None):
     except OSError as problem:
         print(problem, file=sys.stderr)
         return 1
+    return 0
+
+
+def in_background(folder, args):
+    if args.command == "keep":
+        background.keep(folder, args)
+        return 0
+    if args.command == "status":
+        text = background.status(folder)
+        print(text or "Not running in the background. `pumpwatch start` starts it.")
+        return 0 if text else 1
+    print(background.start(folder, args) if args.command == "start" else background.stop(folder))
     return 0
 
 

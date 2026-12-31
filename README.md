@@ -30,6 +30,9 @@ page is already full. Then switch to the live market:
 pumpwatch run
 ```
 
+To collect for days without a window, use `pumpwatch start` and `pumpwatch stop`. It starts
+again by itself after a problem.
+
 The first tokens show up within a few minutes. Stop with Ctrl+C: next time, pumpwatch
 picks up where it was.
 
